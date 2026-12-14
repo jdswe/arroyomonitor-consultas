@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArroyoMonitor · Consultas SQL para la defensa</title>
+<meta name="description" content="Plantillas de consultas SQL, banco de preguntas y simulador para la base monitoreo_arroyos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg class="blob blob-tr" viewBox="0 0 400 340" aria-hidden="true"><path d="M92 26C160-8 262 6 330 44c62 35 82 106 58 170-23 62-84 108-152 118-70 10-140-18-182-70C14 210 4 148 18 104 30 66 52 46 92 26Z" fill="#F7C35F"/></svg>
+<svg class="blob blob-bl" viewBox="0 0 400 340" aria-hidden="true"><path d="M92 26C160-8 262 6 330 44c62 35 82 106 58 170-23 62-84 108-152 118-70 10-140-18-182-70C14 210 4 148 18 104 30 66 52 46 92 26Z" fill="#5B9CC4"/></svg>
+
+<header class="nav">
+  <a class="brand" href="#inicio">ArroyoMonitor <span>· SQL</span></a>
+  <nav>
+    <a href="#receta">Cómo usar</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#plantillas">Plantillas</a>
+    <a href="#banco">Banco</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#teoria">Teoría</a>
+  </nav>
+</header>
+
+<main>
+<section id="inicio" class="hero">
+  <p class="eyebrow">Proyecto final · Base de datos · Grupo 4</p>
+  <h1>Consultas SQL para la defensa</h1>
+  <p class="lead">Todo lo que pueden pedir sobre <code>monitoreo_arroyos</code>: plantillas donde eliges los datos y la consulta se escribe sola, un banco de preguntas con su respuesta y un simulador para probar con los datos reales.</p>
+  <div class="stats">
+    <div><b>8</b><span>tablas</span></div>
+    <div><b>120</b><span>registros</span></div>
+    <div><b id="stat-tpl">10</b><span>plantillas</span></div>
+    <div><b id="stat-bank">39</b><span>consultas listas</span></div>
+  </div>
+</section>
+
+<section id="receta">
+  <p class="eyebrow">Paso a paso</p>
+  <h2>Cómo usar esta página en la defensa</h2>
+  <ol class="steps">
+    <li><b>Lee lo que piden</b> y tradúcelo con el diccionario de abajo: «cuántos» es <code>COUNT</code>, «por cada» es <code>GROUP BY</code>.</li>
+    <li><b>Busca la plantilla o la consulta parecida</b> (usa el buscador del banco).</li>
+    <li><b>Cambia las variables</b>: el arroyo, el parámetro, la página, el id, etc.</li>
+    <li><b>Pruébala en el simulador</b> y revisa que el resultado tenga sentido.</li>
+    <li><b>Cópiala a MySQL Workbench</b> y ejecútala con <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. Primero ejecuta <code>USE monitoreo_arroyos;</code>.</li>
+  </ol>
+  <h3>Diccionario: lo que dicen → lo que escribes</h3>
+  <div class="words" id="words"></div>
+  <div class="order">
+    <span>SELECT</span><span>FROM</span><span>JOIN … ON</span><span>WHERE</span><span>GROUP BY</span><span>HAVING</span><span>ORDER BY</span><span>LIMIT / OFFSET</span>
+  </div>
+  <p class="note">Las cláusulas siempre van en este orden. Los textos y las fechas van entre comillas simples <code>'pH'</code>; los números van sin comillas.</p>
+</section>
+
+<section id="mapa">
+  <p class="eyebrow">Para no perderse</p>
+  <h2>Mapa de la base y JOIN listos</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Tablas y alias</h3>
+      <table class="tbl" id="map-table"></table>
+      <p class="note">Las columnas <u>subrayadas</u> son claves foráneas: el puente hacia otra tabla.</p>
+    </div>
+    <div class="card">
+      <h3>Líneas JOIN para copiar</h3>
+      <p class="note">Casi todo empieza con <code>FROM Resultado_Muestra rm</code>. Para llegar al arroyo o al municipio desde una muestra, hay que pasar por <b>Punto_Muestreo</b>.</p>
+      <div class="code-wrap"><pre class="code" id="joins"></pre><button class="btn small copy" data-copy="joins">Copiar</button></div>
+      <p class="path">Resultado_Muestra → Muestra → Punto_Muestreo → Arroyo / Municipio</p>
+    </div>
+  </div>
+</section>
+
+<section id="plantillas">
+  <p class="eyebrow">Plantillas con variables</p>
+  <h2>Elige los datos y la consulta se escribe sola</h2>
+  <p class="lead small">Las listas se llenan con los datos reales de su base. Cada plantilla se puede copiar o probar en el simulador.</p>
+  <div id="tpl-list"></div>
+</section>
+
+<section id="banco">
+  <p class="eyebrow">Banco de preguntas</p>
+  <h2>«Si la profe pide…»</h2>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Buscar: promedio, pH, página 2, responsable…" aria-label="Buscar consulta">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="bank-list"></div>
+</section>
+
+<section id="simulador">
+  <p class="eyebrow">Practica aquí</p>
+  <h2>Simulador con sus datos</h2>
+  <p class="note">El simulador corre en tu navegador con los 120 registros de <code>monitoreo_arroyos.sql</code>. Usa SQLite, que para estas consultas da los mismos resultados que MySQL. Lo que insertes o borres aquí no afecta a su base real; con «Reiniciar base» vuelve al estado inicial.</p>
+  <div class="card sim">
+    <textarea id="sql" spellcheck="false" aria-label="Consulta SQL">SELECT * FROM Arroyo;</textarea>
+    <div class="sim-actions">
+      <button class="btn" id="run">▶ Ejecutar <span class="kbd">Ctrl+Enter</span></button>
+      <button class="btn ghost" id="reset">Reiniciar base</button>
+      <button class="btn ghost" id="copy-sim">Copiar</button>
+      <span id="sim-status" class="status">Cargando base…</span>
+    </div>
+    <div id="out"></div>
+  </div>
+</section>
+
+<section id="teoria">
+  <p class="eyebrow">Preguntas orales</p>
+  <h2>Teoría y errores típicos</h2>
+  <div class="grid2">
+    <div>
+      <h3>Preguntas probables</h3>
+      <div id="theory"></div>
+    </div>
+    <div>
+      <h3>Errores de Workbench y su arreglo</h3>
+      <div id="errors"></div>
+      <div class="card warn">
+        <h3>Dato que pueden preguntar</h3>
+        <p>La consulta 1 devuelve <b>10 alertas</b> (página 1: 6, página 2: 4). Los valores que quedan justo en el límite, como pH 8,5 o temperatura 30, cuentan como dentro de rango porque la consulta usa <code>&lt;</code> y <code>&gt;</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>ArroyoMonitor · Proyecto de estudiantes del curso de Base de datos · Grupo 4</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
