@@ -105,7 +105,12 @@ kbd { background: var(--navy); color: #fff; border-radius: 6px; padding: 1px 7px
 .q .rows { color: var(--blue-dark); font-weight: 600; font-size: 14px; }
 .empty { color: var(--muted); }
 
-.sim textarea { width: 100%; min-height: 220px; resize: vertical; font-size: 15px; line-height: 1.5; padding: 14px 16px; border-radius: 16px; border: 2px solid var(--line); background: var(--navy); color: #EEF1F6; }
+.editor { position: relative; border-radius: 16px; background: var(--navy); border: 2px solid var(--line); }
+.editor textarea, .editor-hl { margin: 0; width: 100%; min-height: 240px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 15px; line-height: 1.5; padding: 14px 16px; border: 0; border-radius: 14px; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; letter-spacing: 0; }
+.editor-hl { position: absolute; inset: 0; overflow: hidden; color: #EEF1F6; pointer-events: none; background: transparent; }
+.editor textarea { position: relative; display: block; resize: vertical; background: transparent; color: transparent; caret-color: #fff; outline: none; }
+.editor textarea::selection { background: rgba(247,195,95,.35); color: transparent; }
+.editor:focus-within { border-color: var(--yellow); }
 .sim-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
 .status { color: var(--muted); font-size: 14px; }
 .result { overflow-x: auto; margin-top: 12px; }
@@ -145,3 +150,15 @@ footer { text-align: center; color: var(--muted); padding: 40px 5vw 60px; font-s
   .stats b { font-size: 38px; }
   .nav nav a { padding: 4px 8px; font-size: 13px; }
 }
+
+/* SQL syntax colors (on the navy code background) */
+.t-kw { color: #F7C35F; font-weight: 600; }
+.t-fn { color: #8FD3FF; }
+.t-str { color: #A6E3A1; }
+.t-num { color: #F9A87B; }
+.t-com { color: #8A93A6; font-style: italic; }
+.t-tbl { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.25); text-underline-offset: 3px; }
+.t-ali { color: #C4B5FD; }
+.t-col { color: #EEF1F6; }
+.t-op { color: #F38BA8; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; background: var(--navy); border-radius: 14px; padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin: 10px 0 0; }

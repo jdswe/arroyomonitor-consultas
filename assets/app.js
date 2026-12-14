@@ -6,6 +6,36 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";   // SQL text literal
   let SQL = null, db = null;
+
+  /* ---------------- SQL syntax highlighting ---------------- */
+  const KW = new Set("SELECT FROM JOIN LEFT RIGHT INNER OUTER ON WHERE AND OR NOT GROUP BY HAVING ORDER LIMIT OFFSET AS CASE WHEN THEN ELSE END INSERT INTO VALUES UPDATE SET DELETE BETWEEN LIKE IN IS NULL DISTINCT ASC DESC USE CREATE TABLE DATABASE PRIMARY KEY FOREIGN REFERENCES CASCADE RESTRICT CONSTRAINT UNIQUE CHECK DEFAULT AUTO_INCREMENT".split(" "));
+  const FN = new Set("COUNT AVG MIN MAX SUM ROUND CONCAT LAST_INSERT_ID UPPER LOWER YEAR MONTH DAY NOW COALESCE IFNULL".split(" "));
+  const TYPES = new Set("INT INTEGER VARCHAR DECIMAL DATE TIME".split(" "));
+  const TABLES = new Set("Municipio Arroyo Punto_Muestreo Responsable Laboratorio Parametro Muestra Resultado_Muestra".split(" "));
+  const TOKEN = /(--[^\n]*)|('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(\.)([A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*)|([*=<>!]+|[(),;])/g;
+  function highlight(sql) {
+    let out = "", last = 0, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(sql))) {
+      out += esc(sql.slice(last, m.index));
+      if (m[1]) out += `<span class="t-com">${esc(m[1])}</span>`;
+      else if (m[2]) out += `<span class="t-str">${esc(m[2])}</span>`;
+      else if (m[3]) out += `<span class="t-num">${m[3]}</span>`;
+      else if (m[4]) out += `<span class="t-ali">${esc(m[4])}</span>.<span class="t-col">${esc(m[6])}</span>`;
+      else if (m[7]) {
+        const w = m[7], u = w.toUpperCase();
+        if (KW.has(u)) out += `<span class="t-kw">${esc(w)}</span>`;
+        else if (FN.has(u) && sql[TOKEN.lastIndex] === "(") out += `<span class="t-fn">${esc(w)}</span>`;
+        else if (TYPES.has(u)) out += `<span class="t-fn">${esc(w)}</span>`;
+        else if (TABLES.has(w)) out += `<span class="t-tbl">${esc(w)}</span>`;
+        else out += esc(w);
+      } else out += /[(),;]/.test(m[8]) ? esc(m[8]) : `<span class="t-op">${esc(m[8])}</span>`;
+      last = TOKEN.lastIndex;
+    }
+    return out + esc(sql.slice(last));
+  }
+  const paint = (pre, sql) => { pre.innerHTML = highlight(sql); };
+
   const lists = { arroyos: [], municipios: [], ciudades: [], parametros: [], responsables: [], laboratorios: [], muestras: [], puntos: [] };
 
   /* ---------------- toast + copy ---------------- */
@@ -18,13 +48,14 @@
   }
   function tryIt(sql) {
     $("#sql").value = sql;
+    syncEditor();
     document.getElementById("simulador").scrollIntoView();
     run();
   }
 
   /* ---------------- static content ---------------- */
   $("#words").innerHTML = D.words.map((w) => `<div class="word"><p class="say">${esc(w.say)}</p><p class="sql">${esc(w.sql)}</p></div>`).join("");
-  $("#joins").textContent = D.joins;
+  paint($("#joins"), D.joins);
   const MAP = [
     ["Municipio", "mu / ml", "id_municipio, nombre, ciudad"],
     ["Arroyo", "a", "id_arroyo, nombre, longitud_km"],
@@ -393,7 +424,7 @@ ORDER BY m.fecha;`;
           }
         });
         v = vals(el);
-        el.querySelector("pre").textContent = t.build(v);
+        paint(el.querySelector("pre"), t.build(v));
         el.querySelector(".explain").textContent = "💡 " + t.explain(v);
       };
       t._update = update;
@@ -423,7 +454,7 @@ ORDER BY m.fecha;`;
       <div class="card q">
         <p class="ask"><span class="id">${esc(b.id)}</span>${b.sec === "O" ? "" : "Si la profe pide: "}<b>${esc(b.ask)}</b></p>
         <p class="tip">💡 ${esc(b.tip)} ${b.rows !== null && b.rows !== undefined ? `<span class="rows">· Resultado esperado: ${b.rows} fila${b.rows === 1 ? "" : "s"}</span>` : ""}</p>
-        <pre class="code">${esc(b.sql)}</pre>
+        <pre class="code">${highlight(b.sql)}</pre>
         <div class="actions"><button class="btn" data-i="${i}" data-act="copy">Copiar</button><button class="btn blue" data-i="${i}" data-act="try">Probar en el simulador</button></div>
       </div>`).join("") : `<p class="empty">No hay consultas con esa palabra. Prueba con otra (por ejemplo «promedio», «arroyo» o «página»).</p>`;
     $("#bank-list").querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
@@ -492,6 +523,19 @@ ORDER BY m.fecha;`;
     lists.muestras = col("SELECT id_muestra FROM Muestra ORDER BY id_muestra").map((id) => [String(id), "Muestra " + id]);
   }
 
+
+  /* editor overlay: colored copy of the textarea behind transparent text */
+  function syncEditor() {
+    const ta = $("#sql"), pre = $("#sql-hl");
+    pre.innerHTML = highlight(ta.value) + "\n";
+    pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft;
+  }
+  $("#sql").addEventListener("input", syncEditor);
+  $("#sql").addEventListener("scroll", syncEditor);
+  $("#sql").addEventListener("keydown", (e) => {
+    if (e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText("    ", a, t.selectionEnd, "end"); syncEditor(); }
+  });
+  syncEditor();
   $("#run").addEventListener("click", run);
   $("#sql").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); } });
   $("#reset").addEventListener("click", () => { if (SQL) { loadDB(); $("#out").innerHTML = `<div class="ok">Base reiniciada con los 120 registros originales.</div>`; } });

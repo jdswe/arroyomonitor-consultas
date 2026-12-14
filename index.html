@@ -78,6 +78,16 @@
   <p class="eyebrow">Plantillas con variables</p>
   <h2>Elige los datos y la consulta se escribe sola</h2>
   <p class="lead small">Las listas se llenan con los datos reales de su base. Cada plantilla se puede copiar o probar en el simulador.</p>
+  <div class="legend" aria-label="Leyenda de colores">
+    <span class="t-kw">SELECT</span><span style="color:#EEF1F6">palabra clave</span>
+    <span class="t-fn">COUNT</span><span style="color:#EEF1F6">función</span>
+    <span class="t-tbl">Muestra</span><span style="color:#EEF1F6">tabla</span>
+    <span><span class="t-ali">m</span><span style="color:#EEF1F6">.</span><span class="t-col">fecha</span></span><span style="color:#EEF1F6">alias.columna</span>
+    <span class="t-str">'pH'</span><span style="color:#EEF1F6">texto</span>
+    <span class="t-num">6</span><span style="color:#EEF1F6">número</span>
+    <span class="t-op">&lt; =</span><span style="color:#EEF1F6">operador</span>
+    <span class="t-com">-- nota</span><span style="color:#EEF1F6">comentario</span>
+  </div>
   <div id="tpl-list"></div>
 </section>
 
@@ -96,7 +106,7 @@
   <h2>Simulador con sus datos</h2>
   <p class="note">El simulador corre en tu navegador con los 120 registros de <code>monitoreo_arroyos.sql</code>. Usa SQLite, que para estas consultas da los mismos resultados que MySQL. Lo que insertes o borres aquí no afecta a su base real; con «Reiniciar base» vuelve al estado inicial.</p>
   <div class="card sim">
-    <textarea id="sql" spellcheck="false" aria-label="Consulta SQL">SELECT * FROM Arroyo;</textarea>
+    <div class="editor"><pre id="sql-hl" class="editor-hl" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL">SELECT * FROM Arroyo;</textarea></div>
     <div class="sim-actions">
       <button class="btn" id="run">▶ Ejecutar <span class="kbd">Ctrl+Enter</span></button>
       <button class="btn ghost" id="reset">Reiniciar base</button>
