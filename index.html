@@ -7,7 +7,7 @@
 <meta name="description" content="Plantillas de consultas SQL, banco de preguntas y simulador para la base monitoreo_arroyos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <svg class="blob blob-tr" viewBox="0 0 400 340" aria-hidden="true"><path d="M92 26C160-8 262 6 330 44c62 35 82 106 58 170-23 62-84 108-152 118-70 10-140-18-182-70C14 210 4 148 18 104 30 66 52 46 92 26Z" fill="#F7C35F"/></svg>
@@ -16,11 +16,11 @@
 <header class="nav">
   <a class="brand" href="#inicio">ArroyoMonitor <span>· SQL</span></a>
   <nav>
+    <a href="#simulador">Simulador</a>
     <a href="#receta">Cómo usar</a>
     <a href="#mapa">Mapa</a>
     <a href="#plantillas">Plantillas</a>
     <a href="#banco">Banco</a>
-    <a href="#simulador">Simulador</a>
     <a href="#teoria">Teoría</a>
   </nav>
 </header>
@@ -38,6 +38,38 @@
   </div>
 </section>
 
+<section id="simulador" class="sim-top">
+  <p class="eyebrow">Practica aquí · baja a las secciones, copia y prueba arriba</p>
+  <h2>Simulador con sus datos</h2>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="editor" role="tab">✏️ Editor de consultas</button>
+    <button class="tab" data-tab="codigo" role="tab">📄 Código completo de la base</button>
+  </div>
+  <div class="card sim" data-panel="editor">
+    <div class="editor"><pre id="sql-hl" class="editor-hl" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL">SELECT * FROM Arroyo;</textarea></div>
+    <div class="sim-actions">
+      <button class="btn" id="run">▶ Ejecutar <span class="kbd">Ctrl+Enter</span></button>
+      <button class="btn ghost" id="clear">Limpiar</button>
+      <button class="btn ghost" id="reset">Reiniciar base</button>
+      <button class="btn ghost" id="copy-sim">Copiar</button>
+      <span id="sim-status" class="status">Cargando base…</span>
+    </div>
+    <div class="quick">
+      <span>Ver tabla:</span>
+      <button class="chip" data-table="Municipio">Municipio</button><button class="chip" data-table="Arroyo">Arroyo</button><button class="chip" data-table="Punto_Muestreo">Punto_Muestreo</button><button class="chip" data-table="Responsable">Responsable</button><button class="chip" data-table="Laboratorio">Laboratorio</button><button class="chip" data-table="Parametro">Parametro</button><button class="chip" data-table="Muestra">Muestra</button><button class="chip" data-table="Resultado_Muestra">Resultado_Muestra</button>
+    </div>
+    <div id="out"></div>
+    <p class="note">Corre en tu navegador con los 120 registros de <code>monitoreo_arroyos.sql</code>. Usa SQLite, que con estas consultas da los mismos resultados que MySQL. Lo que insertes o borres aquí no afecta a su base real; «Reiniciar base» la deja como al principio.</p>
+  </div>
+  <div class="card sim" data-panel="codigo" hidden>
+    <div class="sim-actions" style="margin-top:0">
+      <button class="btn" id="copy-full">Copiar todo el script</button>
+      <span class="status">Este es su archivo <code>monitoreo_arroyos.sql</code> completo (MySQL): tablas, datos, CRUD y las 5 consultas.</span>
+    </div>
+    <pre class="code full" id="full-script"></pre>
+  </div>
+</section>
+
 <section id="receta">
   <p class="eyebrow">Paso a paso</p>
   <h2>Cómo usar esta página en la defensa</h2>
@@ -45,7 +77,7 @@
     <li><b>Lee lo que piden</b> y tradúcelo con el diccionario de abajo: «cuántos» es <code>COUNT</code>, «por cada» es <code>GROUP BY</code>.</li>
     <li><b>Busca la plantilla o la consulta parecida</b> (usa el buscador del banco).</li>
     <li><b>Cambia las variables</b>: el arroyo, el parámetro, la página, el id, etc.</li>
-    <li><b>Pruébala en el simulador</b> y revisa que el resultado tenga sentido.</li>
+    <li><b>Pruébala en el simulador de arriba</b> (botón «Probar en el simulador» o pégala) y revisa que el resultado tenga sentido.</li>
     <li><b>Cópiala a MySQL Workbench</b> y ejecútala con <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. Primero ejecuta <code>USE monitoreo_arroyos;</code>.</li>
   </ol>
   <h3>Diccionario: lo que dicen → lo que escribes</h3>
@@ -101,21 +133,6 @@
   <div id="bank-list"></div>
 </section>
 
-<section id="simulador">
-  <p class="eyebrow">Practica aquí</p>
-  <h2>Simulador con sus datos</h2>
-  <p class="note">El simulador corre en tu navegador con los 120 registros de <code>monitoreo_arroyos.sql</code>. Usa SQLite, que para estas consultas da los mismos resultados que MySQL. Lo que insertes o borres aquí no afecta a su base real; con «Reiniciar base» vuelve al estado inicial.</p>
-  <div class="card sim">
-    <div class="editor"><pre id="sql-hl" class="editor-hl" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL">SELECT * FROM Arroyo;</textarea></div>
-    <div class="sim-actions">
-      <button class="btn" id="run">▶ Ejecutar <span class="kbd">Ctrl+Enter</span></button>
-      <button class="btn ghost" id="reset">Reiniciar base</button>
-      <button class="btn ghost" id="copy-sim">Copiar</button>
-      <span id="sim-status" class="status">Cargando base…</span>
-    </div>
-    <div id="out"></div>
-  </div>
-</section>
 
 <section id="teoria">
   <p class="eyebrow">Preguntas orales</p>
@@ -136,13 +153,14 @@
   </div>
 </section>
 </main>
+<a href="#simulador" class="to-sim" aria-label="Ir al simulador">▲ Simulador</a>
 
 <footer>
   <p>ArroyoMonitor · Proyecto de estudiantes del curso de Base de datos · Grupo 4</p>
 </footer>
 
-<script src="assets/data.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.js"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>

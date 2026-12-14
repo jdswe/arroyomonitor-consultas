@@ -49,6 +49,7 @@
   function tryIt(sql) {
     $("#sql").value = sql;
     syncEditor();
+    document.querySelector('.tab[data-tab="editor"]').click();
     document.getElementById("simulador").scrollIntoView();
     run();
   }
@@ -536,6 +537,16 @@ ORDER BY m.fecha;`;
     if (e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText("    ", a, t.selectionEnd, "end"); syncEditor(); }
   });
   syncEditor();
+
+  /* tabs, full script, quick table buttons, clear */
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+    document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== t.dataset.tab; });
+    if (t.dataset.tab === "codigo" && !$("#full-script").dataset.done) { paint($("#full-script"), D.fullScript); $("#full-script").dataset.done = "1"; }
+  }));
+  $("#copy-full").addEventListener("click", () => copy(D.fullScript));
+  document.querySelectorAll("[data-table]").forEach((b) => b.addEventListener("click", () => { $("#sql").value = `SELECT * FROM ${b.dataset.table};`; syncEditor(); run(); }));
+  $("#clear").addEventListener("click", () => { $("#sql").value = ""; syncEditor(); $("#out").innerHTML = ""; $("#sql").focus(); });
   $("#run").addEventListener("click", run);
   $("#sql").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); } });
   $("#reset").addEventListener("click", () => { if (SQL) { loadDB(); $("#out").innerHTML = `<div class="ok">Base reiniciada con los 120 registros originales.</div>`; } });
